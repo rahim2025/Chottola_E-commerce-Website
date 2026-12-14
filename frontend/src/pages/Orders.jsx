@@ -114,16 +114,16 @@ const Orders = () => {
 
         {/* Search and Filters */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+          <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between">
             {/* Search */}
             <form onSubmit={handleSearch} className="flex-1 max-w-md">
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Search by order number..."
+                  placeholder="Order number..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full pl-10 pr-20 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 />
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center">
                   <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -190,8 +190,8 @@ const Orders = () => {
                 <div className="p-6 border-b border-gray-200">
                   <div className="flex flex-col md:flex-row md:items-center justify-between">
                     <div className="flex-1">
-                      <div className="flex items-center space-x-4 mb-2">
-                        <h3 className="text-lg font-semibold text-gray-900">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-2">
+                        <h3 className="w-full sm:w-auto break-words text-lg font-semibold text-gray-900">
                           Order #{order.orderNumber}
                         </h3>
                         <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${getStatusColor(order.orderStatus)}`}>
@@ -201,7 +201,7 @@ const Orders = () => {
                           {order.paymentStatus === 'paid' ? 'Paid' : order.paymentStatus === 'pending' ? 'Payment Pending' : 'Payment Failed'}
                         </span>
                       </div>
-                      <div className="text-sm text-gray-600 space-x-4">
+                      <div className="flex flex-wrap gap-x-3 text-sm text-gray-600">
                         <span>Ordered on {formatDate(order.createdAt)}</span>
                         <span>•</span>
                         <span>{order.items?.length || 0} item{(order.items?.length || 0) !== 1 ? 's' : ''}</span>
@@ -240,13 +240,13 @@ const Orders = () => {
                             </div>
                           )}
                         </div>
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900 line-clamp-1">{item.name}</h4>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-gray-900 line-clamp-2 sm:line-clamp-1">{item.name}</h4>
                           <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium text-gray-900">{formatCurrency(item.price)}</p>
-                          <p className="text-sm text-gray-600">Total: {formatCurrency(item.price * item.quantity)}</p>
+                          <p className="hidden sm:block font-medium text-gray-900">{formatCurrency(item.price)}</p>
+                          <p className="text-sm text-gray-600"><span className="hidden sm:inline">Total: </span>{formatCurrency(item.price * item.quantity)}</p>
                         </div>
                       </div>
                     ))}
@@ -263,11 +263,11 @@ const Orders = () => {
                       <div>
                         <h5 className="font-medium text-gray-900 mb-2">Shipping Address</h5>
                         <div className="text-sm text-gray-600 space-y-1">
-                          <p className="font-medium text-gray-900">{order.shippingAddress?.name}</p>
+                          <p className="font-medium text-gray-900">{order.shippingAddress?.fullName || order.shippingAddress?.name}</p>
                           <p>{order.shippingAddress?.phone}</p>
-                          <p>{order.shippingAddress?.street}</p>
+                          <p>{order.shippingAddress?.address || order.shippingAddress?.street}</p>
                           <p>
-                            {order.shippingAddress?.city}, {order.shippingAddress?.state} {order.shippingAddress?.zipCode}
+                            {order.shippingAddress?.city}, {order.shippingAddress?.division || order.shippingAddress?.state} {order.shippingAddress?.postalCode || order.shippingAddress?.zipCode}
                           </p>
                           <p>{order.shippingAddress?.country}</p>
                         </div>
@@ -275,7 +275,7 @@ const Orders = () => {
                       <div>
                         <h5 className="font-medium text-gray-900 mb-2">Payment Method</h5>
                         <p className="text-sm text-gray-600 capitalize">
-                          {order.paymentMethod?.replace('_', ' ') || 'Not specified'}
+                          {order.paymentMethod?.replace(/_/g, ' ') || 'Not specified'}
                         </p>
                         
                         <h5 className="font-medium text-gray-900 mb-2 mt-4">Order Summary</h5>

@@ -4,13 +4,13 @@ const { validationResult } = require('express-validator');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../utils/helpers');
 const mongoose = require('mongoose');
 
+// Treat user-typed text literally inside a regular expression
+const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // @desc    Create new product (Admin only)
 // @route   POST /api/products
 // @access  Private/Admin
 exports.createProduct = async (req, res, next) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  let committed = false;
   
   try {
     // Validation
@@ -251,12 +251,9 @@ exports.createProduct = async (req, res, next) => {
     console.log('ManufactureDate:', productData.manufactureDate);
     console.log('ExpiryDate:', productData.expiryDate);
 
-    const product = await Product.create([productData], { session });
+    const product = await Product.create([productData]);
     const createdProduct = product[0];
 
-    await session.commitTransaction();
-    committed = true;
-    session.endSession();
 
     // Populate and return the created product
     const populatedProduct = await Product.findById(createdProduct._id)
@@ -269,10 +266,6 @@ exports.createProduct = async (req, res, next) => {
       data: populatedProduct
     });
   } catch (error) {
-    if (!committed) {
-      await session.abortTransaction().catch(() => {});
-    }
-    session.endSession();
 
     console.error('Product creation error:', error);
     next(error);
@@ -294,7 +287,7 @@ exports.getProducts = async (req, res, next) => {
 
     // Search by name, brand, description, or tags
     if (req.query.search && req.query.search.trim()) {
-      const searchTerm = req.query.search.trim();
+      const searchTerm = escapeRegex(req.query.search.trim());
       matchQuery.$or = [
         { name: { $regex: searchTerm, $options: 'i' } },
         { brand: { $regex: searchTerm, $options: 'i' } },
@@ -322,7 +315,7 @@ exports.getProducts = async (req, res, next) => {
             // It's a category name or slug, look up the ObjectId
             const categoryDoc = await Category.findOne({
               $or: [
-                { name: { $regex: new RegExp(`^${cat}$`, 'i') } },
+                { name: { $regex: new RegExp(`^${escapeRegex(cat)}$`, 'i') } },
                 { slug: cat.toLowerCase() }
               ]
             });
@@ -345,7 +338,7 @@ exports.getProducts = async (req, res, next) => {
         : req.query.brand.split(',');
       
       if (brands.length > 0) {
-        matchQuery.brand = { $in: brands.map(brand => new RegExp(brand, 'i')) };
+        matchQuery.brand = { $in: brands.map(brand => new RegExp(escapeRegex(brand), 'i')) };
       }
     }
 
@@ -402,7 +395,7 @@ exports.getProducts = async (req, res, next) => {
     // Add calculated fields for sorting
     pipeline.push({
       $addFields: {
-        effectivePrice: { $ifNull: ["$discountPrice", "$price"] },
+        effectivePrice: { $cond: [{ $gt: ["$discountPrice", 0] }, "$discountPrice", "$price"] },
         hasDiscount: { $gt: ["$discountPrice", 0] },
         discountAmount: { 
           $cond: {
@@ -655,7 +648,7 @@ exports.getSearchSuggestions = async (req, res, next) => {
     }
 
     const searchTerm = q.trim();
-    const searchRegex = new RegExp(searchTerm, 'i');
+    const searchRegex = new RegExp(escapeRegex(searchTerm), 'i');
 
     const [products, brands, categories] = await Promise.all([
       // Product suggestions
@@ -679,7 +672,7 @@ exports.getSearchSuggestions = async (req, res, next) => {
       Product.distinct('brand', {
         isActive: true,
         brand: searchRegex
-      }).limit(5),
+      }),
 
       // Category suggestions
       Product.aggregate([
@@ -714,7 +707,7 @@ exports.getSearchSuggestions = async (req, res, next) => {
           brand: p.brand,
           image: p.images?.[0]?.url
         })),
-        brands: brands,
+        brands: brands.slice(0, 5),
         categories: categories.map(c => ({
           id: c._id,
           name: c.name,
@@ -942,7 +935,7 @@ exports.getAdminProducts = async (req, res, next) => {
 
     // Search by name, description, or SKU
     if (req.query.search) {
-      const searchRegex = new RegExp(req.query.search, 'i');
+      const searchRegex = new RegExp(escapeRegex(req.query.search), 'i');
       query.$or = [
         { name: searchRegex },
         { description: searchRegex },

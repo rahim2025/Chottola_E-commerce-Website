@@ -1,51 +1,70 @@
 const Order = require('../models/Order');
 const Cart = require('../models/Cart');
+const Product = require('../models/Product');
 const { validationResult } = require('express-validator');
-const mongoose = require('mongoose');
 const { sendOrderConfirmation, sendOrderStatusUpdate } = require('../utils/emailService');
 
-// @desc    Create new order from cart
+// Build cart-like lines for a guest order. Prices always come from the database,
+// never from the request.
+const getGuestCartLines = async (items) => {
+  const products = await Product.find({ _id: { $in: items.map(item => item.productId) } });
+  const productsById = new Map(products.map(product => [product._id.toString(), product]));
+
+  return items.map(item => {
+    const product = productsById.get(item.productId);
+    return {
+      product,
+      quantity: item.quantity,
+      price: product?.price,
+      discountPrice: product?.discountPrice || 0
+    };
+  });
+};
+
+// @desc    Create new order (from saved cart, or from request items for guests)
 // @route   POST /api/orders
-// @access  Private
+// @access  Public
 exports.createOrder = async (req, res, next) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  
+  // No database transaction: they fail on a standalone MongoDB server, and the
+  // order itself is a single document write
+  const reject = (message) => res.status(400).json({ success: false, message });
+
   try {
     // Validation
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
         success: false,
+        message: errors.array()[0].msg,
         errors: errors.array()
       });
     }
 
     const { shippingAddress, paymentMethod, notes } = req.body;
+    const userId = req.user?._id;
 
-    // Get user's cart
-    const cart = await Cart.findOne({ user: req.user._id, isActive: true })
-      .populate('items.product')
-      .session(session);
-      
-    if (!cart || cart.items.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Cart is empty'
-      });
+    // Logged-in users order their saved cart; guests send items in the request
+    const cart = userId
+      ? await Cart.findOne({ user: userId, isActive: true })
+          .populate('items.product')
+      : null;
+
+    const cartLines = userId
+      ? cart?.items || []
+      : await getGuestCartLines(req.body.items);
+
+    if (cartLines.length === 0) {
+      return reject('Cart is empty');
     }
 
     // Validate product availability and prepare order items
     const orderItems = [];
     
-    for (const cartItem of cart.items) {
+    for (const cartItem of cartLines) {
       const product = cartItem.product;
       
       if (!product || !product.isActive) {
-        return res.status(400).json({
-          success: false,
-          message: `Product ${product?.name || 'unknown'} is no longer available`
-        });
+        return reject(`Product ${product?.name || 'unknown'} is no longer available`);
       }
 
       // Prepare order item
@@ -62,8 +81,8 @@ exports.createOrder = async (req, res, next) => {
     }
 
     // Calculate order totals based on location
-    const subtotal = cart.subtotal;
-    const tax = cart.tax || 0;
+    const subtotal = orderItems.reduce((sum, item) => sum + item.total, 0);
+    const tax = cart?.tax || 0;
     const city = shippingAddress.city?.toLowerCase() || '';
     const division = shippingAddress.division || '';
     
@@ -77,7 +96,7 @@ exports.createOrder = async (req, res, next) => {
       shippingCost = 120; // Outside Dhaka
     }
     
-    const discount = cart.discount || 0;
+    const discount = cart?.discount || 0;
     const totalAmount = subtotal + tax + shippingCost - discount;
 
     // Generate order number
@@ -85,9 +104,9 @@ exports.createOrder = async (req, res, next) => {
     const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
     const orderNumber = `ORD-${timestamp}-${random}`;
 
-    const order = await Order.create([{
+    const createdOrder = await Order.create({
       orderNumber,
-      user: req.user._id,
+      user: userId,
       items: orderItems,
       shippingAddress,
       paymentMethod,
@@ -95,26 +114,25 @@ exports.createOrder = async (req, res, next) => {
       tax,
       shippingCost,
       discount,
-      couponCode: cart.couponCode,
+      couponCode: cart?.couponCode,
       totalAmount,
       notes,
       orderStatus: 'pending',
       statusHistory: [{
         status: 'pending',
         timestamp: new Date(),
-        updatedBy: req.user._id,
-        note: 'Order placed'
+        updatedBy: userId,
+        note: userId ? 'Order placed' : 'Guest order placed'
       }]
-    }], { session });
+    });
 
-    const createdOrder = order[0];
-
-    // Clear the cart
-    await cart.clearCart();
-    await cart.save({ session });
-
-    await session.commitTransaction();
-    session.endSession();
+    // Clear the cart (guest carts live in the browser). The order is already
+    // saved, so a failure here must not report the order as failed.
+    if (cart) {
+      await cart.clearCart().catch(err => {
+        console.error('Failed to clear cart after order:', err);
+      });
+    }
 
     // Populate order for response
     const populatedOrder = await Order.findById(createdOrder._id)
@@ -122,7 +140,7 @@ exports.createOrder = async (req, res, next) => {
       .populate('items.product', 'name images');
 
     // Send order confirmation email (async, don't wait)
-    const customerEmail = shippingAddress.email || req.user.email;
+    const customerEmail = shippingAddress.email || req.user?.email;
     if (customerEmail) {
       sendOrderConfirmation(populatedOrder, customerEmail).catch(err => {
         console.error('Failed to send confirmation email:', err);
@@ -143,8 +161,6 @@ exports.createOrder = async (req, res, next) => {
       data: populatedOrder
     });
   } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
     next(error);
   }
 };

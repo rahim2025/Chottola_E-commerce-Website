@@ -8,8 +8,8 @@ const orderSchema = new mongoose.Schema({
   },
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    ref: 'User'
+    // Not set for guest orders
   },
   items: [{
     product: {
@@ -36,8 +36,7 @@ const orderSchema = new mongoose.Schema({
       required: true
     },
     email: {
-      type: String,
-      required: true
+      type: String
     },
     phone: {
       type: String,

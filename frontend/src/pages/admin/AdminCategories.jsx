@@ -224,7 +224,7 @@ const AdminCategories = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Category Management</h1>
           <p className="text-gray-600 mt-2">Manage product categories and hierarchies</p>
@@ -403,7 +403,7 @@ const AdminCategories = () => {
                         <div className="flex items-center">
                           {category.color && (
                             <div
-                              className="w-4 h-4 rounded-full mr-2"
+                              className="flex-shrink-0 w-4 h-4 rounded-full mr-2"
                               style={{ backgroundColor: category.color }}
                             />
                           )}

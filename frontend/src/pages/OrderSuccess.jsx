@@ -2,16 +2,18 @@ import React, { useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { FaCheckCircle, FaBox, FaTruck, FaFileInvoice } from 'react-icons/fa';
 import confetti from 'canvas-confetti';
+import { useAuth } from '../hooks/useAuth';
 
 const OrderSuccess = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const orderDetails = location.state?.orderDetails;
 
   useEffect(() => {
-    // If no order details, redirect to orders page
+    // If no order details, there is nothing to show
     if (!orderDetails) {
-      navigate('/orders');
+      navigate('/');
       return;
     }
 
@@ -214,7 +216,7 @@ const OrderSuccess = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Payment Method:</span>
                   <span className="font-semibold text-gray-900 capitalize">
-                    {orderDetails.paymentMethod?.replace('_', ' ')}
+                    {orderDetails.paymentMethod?.replace(/_/g, ' ')}
                   </span>
                 </div>
                 <div className="flex justify-between items-center mt-2">
@@ -227,6 +229,7 @@ const OrderSuccess = () => {
             </div>
 
             {/* Email Confirmation Notice */}
+            {orderDetails.shippingAddress?.email && (
             <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-start">
                 <div className="flex-shrink-0">
@@ -243,11 +246,20 @@ const OrderSuccess = () => {
                 </div>
               </div>
             </div>
+            )}
+
+            {!isAuthenticated && (
+              <p className="mt-4 text-sm text-gray-600 text-center">
+                Save your order number <span className="font-semibold">{orderDetails.orderNumber}</span>.
+                We will call you on {orderDetails.shippingAddress?.phone} about delivery.
+              </p>
+            )}
           </div>
         </div>
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          {isAuthenticated && (
           <Link 
             to={`/orders/${orderDetails._id}`}
             className="btn-primary text-center"
@@ -255,6 +267,7 @@ const OrderSuccess = () => {
             <FaTruck className="inline mr-2" />
             Track Order
           </Link>
+          )}
           
           <Link 
             to="/products"
@@ -263,12 +276,14 @@ const OrderSuccess = () => {
             Continue Shopping
           </Link>
           
+          {isAuthenticated && (
           <Link 
             to="/orders"
             className="btn-secondary text-center"
           >
             View All Orders
           </Link>
+          )}
         </div>
 
         {/* What's Next */}

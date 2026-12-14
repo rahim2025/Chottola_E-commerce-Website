@@ -165,7 +165,8 @@ const AdminOrders = () => {
       order?.orderNumber?.toLowerCase().includes(searchLower) ||
       order?.user?.name?.toLowerCase().includes(searchLower) ||
       order?.user?.email?.toLowerCase().includes(searchLower) ||
-      order?.shippingAddress?.name?.toLowerCase().includes(searchLower)
+      order?.shippingAddress?.fullName?.toLowerCase().includes(searchLower) ||
+      order?.shippingAddress?.phone?.includes(searchTerm)
     );
   });
 
@@ -350,7 +351,7 @@ const AdminOrders = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-gray-900">
-                          {order?.user?.name || order?.shippingAddress?.name || 'N/A'}
+                          {order?.user?.name || order?.shippingAddress?.fullName || 'N/A'}
                         </div>
                         <div className="text-sm text-gray-500">
                           {order?.user?.email || order?.shippingAddress?.phone || 'N/A'}

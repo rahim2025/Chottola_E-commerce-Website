@@ -238,8 +238,8 @@ const ProductFilters = ({
       </div>
 
       {/* Filter Toggle & Results Count */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={() => setIsFilterOpen(!isFilterOpen)}
             className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
@@ -264,7 +264,7 @@ const ProductFilters = ({
           )}
         </div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex w-full sm:w-auto items-center justify-between gap-4">
           <span className="text-sm text-gray-600">
             {totalProducts} products found
           </span>
@@ -273,7 +273,7 @@ const ProductFilters = ({
           <select
             value={filters.sort}
             onChange={(e) => handleFilterChange('sort', e.target.value)}
-            className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="min-w-[11rem] text-sm border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           >
             {filterOptions.sortOptions?.map((option) => (
               <option key={option.value} value={option.value}>

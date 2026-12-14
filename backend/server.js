@@ -151,6 +151,14 @@ app.get('/sitemap.xml', async (req, res) => {
     const Product = require('./models/Product');
 
     // Get all active products for product URLs
+    const Category = require('./models/Category');
+
+    // Only categories that exist and have something to show
+    const categoryIds = await Product.distinct('category', { isActive: true });
+    const categories = await Category.find({ _id: { $in: categoryIds }, isActive: true })
+      .select('slug updatedAt')
+      .lean();
+
     const products = await Product.find({ isActive: true })
       .select('_id updatedAt')
       .lean()
@@ -165,13 +173,13 @@ app.get('/sitemap.xml', async (req, res) => {
     const staticPages = [
       { url: '/', priority: 1.0, changefreq: 'daily' },
       { url: '/products', priority: 0.9, changefreq: 'daily' },
-      { url: '/products?featured=true', priority: 0.7, changefreq: 'daily' },
-      { url: '/products?category=fresh-produce', priority: 0.8, changefreq: 'daily' },
-      { url: '/products?category=dairy-eggs', priority: 0.8, changefreq: 'daily' },
-      { url: '/products?category=bakery', priority: 0.8, changefreq: 'daily' },
-      { url: '/products?category=meat-seafood', priority: 0.8, changefreq: 'daily' },
-      { url: '/products?category=snacks-beverages', priority: 0.8, changefreq: 'daily' },
-      { url: '/products?category=personal-care', priority: 0.8, changefreq: 'daily' },
+      ...categories
+        .filter(category => category.slug)
+        .map(category => ({
+          url: `/products?category=${encodeURIComponent(category.slug)}`,
+          priority: 0.8,
+          changefreq: 'daily'
+        }))
     ];
 
     staticPages.forEach(page => {

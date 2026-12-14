@@ -183,7 +183,7 @@ const OrderDetail = () => {
                 <span>/</span>
                 <span className="text-gray-900">Order Details</span>
               </nav>
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-xl sm:text-3xl break-words font-bold text-gray-900">
                 Order #{order.orderNumber}
               </h1>
               <p className="text-gray-600 mt-1">
@@ -246,8 +246,8 @@ const OrderDetail = () => {
               </h2>
               <div className="space-y-6">
                 {order.items?.map((item, index) => (
-                  <div key={index} className="flex items-center space-x-4 pb-6 border-b border-gray-200 last:border-b-0">
-                    <div className="w-20 h-20 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                  <div key={index} className="flex items-start sm:items-center gap-3 sm:gap-4 pb-6 border-b border-gray-200 last:border-b-0">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
                       {item.image ? (
                         <img
                           src={item.image}
@@ -262,15 +262,16 @@ const OrderDetail = () => {
                         </div>
                       )}
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-gray-900">{item.name}</h3>
                       {item.sku && (
                         <p className="text-sm text-gray-500">SKU: {item.sku}</p>
                       )}
-                      <div className="flex items-center space-x-4 mt-2">
+                      <div className="flex flex-wrap items-center gap-x-4 mt-2">
                         <span className="text-sm text-gray-600">Quantity: {item.quantity}</span>
                         <span className="text-sm text-gray-600">Price: {formatCurrency(item.price)}</span>
                       </div>
+                      <p className="sm:hidden mt-1 font-semibold text-gray-900">Total: {formatCurrency(item.price * item.quantity)}</p>
 
                       {isOrderRateable && item.product?._id && (
                         <div className="mt-3 flex items-center gap-2 flex-wrap">
@@ -319,7 +320,7 @@ const OrderDetail = () => {
                         </div>
                       )}
                     </div>
-                    <div className="text-right">
+                    <div className="hidden sm:block text-right">
                       <p className="font-semibold text-gray-900">
                         {formatCurrency(item.price * item.quantity)}
                       </p>
@@ -388,7 +389,7 @@ const OrderDetail = () => {
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-sm font-medium text-gray-600">Payment Method:</span>
                   <span className="text-sm text-gray-900 capitalize">
-                    {order.paymentMethod?.replace('_', ' ') || 'N/A'}
+                    {order.paymentMethod?.replace(/_/g, ' ') || 'N/A'}
                   </span>
                 </div>
               </div>
@@ -398,12 +399,12 @@ const OrderDetail = () => {
             <div className="bg-white rounded-lg shadow-md p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Shipping Address</h2>
               <div className="text-sm space-y-2">
-                <p className="font-semibold text-gray-900">{order.shippingAddress?.name}</p>
+                <p className="font-semibold text-gray-900">{order.shippingAddress?.fullName || order.shippingAddress?.name}</p>
                 <p className="text-gray-600">{order.shippingAddress?.phone}</p>
                 <div className="text-gray-600">
-                  <p>{order.shippingAddress?.street}</p>
+                  <p>{order.shippingAddress?.address || order.shippingAddress?.street}</p>
                   <p>
-                    {order.shippingAddress?.city}, {order.shippingAddress?.state} {order.shippingAddress?.zipCode}
+                    {order.shippingAddress?.city}, {order.shippingAddress?.division || order.shippingAddress?.state} {order.shippingAddress?.postalCode || order.shippingAddress?.zipCode}
                   </p>
                   <p>{order.shippingAddress?.country}</p>
                 </div>

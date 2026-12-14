@@ -297,7 +297,7 @@ const AddProduct = () => {
                     name="weight.value"
                     value={formData.weight.value}
                     onChange={handleInputChange}
-                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="flex-1 min-w-0 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     placeholder="Enter weight"
                   />
                   <select

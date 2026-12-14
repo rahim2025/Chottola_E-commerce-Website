@@ -4,6 +4,7 @@ import { FaShoppingCart, FaUser, FaBars, FaTimes } from 'react-icons/fa';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
 import QuickSearch from './QuickSearch';
+import CategoryBar from './CategoryBar';
 import { orderService } from '../../services/orderService';
 
 const Navbar = () => {
@@ -37,13 +38,13 @@ const Navbar = () => {
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3">
+          <Link to="/" className="flex items-center space-x-2 sm:space-x-3">
             <img 
               src="/assets/images/chottola_logo.png" 
               alt="The Chattala Logo" 
-              className="w-12 h-12 object-contain rounded-full"
+              className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full"
             />
-            <span className="text-2xl font-bold font-heading bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent">
+            <span className="whitespace-nowrap text-lg sm:text-2xl font-bold font-heading bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent">
               The Chattala
             </span>
           </Link>
@@ -69,7 +70,7 @@ const Navbar = () => {
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             {/* Quick Search - Desktop */}
             <div className="hidden md:block">
               <QuickSearch className="w-64" />
@@ -153,7 +154,7 @@ const Navbar = () => {
                 </Link>
                 <Link
                   to="/register"
-                  className="btn-primary text-sm"
+                  className="btn-primary text-sm hidden sm:block"
                 >
                   Sign Up
                 </Link>
@@ -246,6 +247,7 @@ const Navbar = () => {
           </div>
         )}
       </div>
+      <CategoryBar />
     </nav>
   );
 };

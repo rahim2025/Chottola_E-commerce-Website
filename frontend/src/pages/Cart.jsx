@@ -90,8 +90,8 @@ const Cart = () => {
                   const hasDiscount = item.discountPrice > 0 && item.discountPrice < originalPrice;
                   
                   return (
-                    <div key={item._id} className="p-6">
-                      <div className="flex items-center space-x-4">
+                    <div key={item._id} className="p-4 sm:p-6">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
                         {/* Product Image */}
                         <div className="flex-shrink-0">
                           <img
@@ -103,14 +103,14 @@ const Cart = () => {
 
                         {/* Product Details */}
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-lg font-medium text-gray-900 truncate">
+                          <h3 className="text-base sm:text-lg font-medium text-gray-900 line-clamp-2 sm:truncate">
                             {item.name}
                           </h3>
                           {item.sku && (
                             <p className="text-sm text-gray-500">SKU: {item.sku}</p>
                           )}
                           
-                          <div className="flex items-center mt-1">
+                          <div className="flex flex-wrap items-center mt-1">
                             <span className="text-lg font-semibold text-gray-900">
                               ৳{price.toFixed(2)}
                             </span>
@@ -122,6 +122,7 @@ const Cart = () => {
                           </div>
                         </div>
 
+                        <div className="flex w-full sm:w-auto items-center justify-between gap-4">
                         {/* Quantity Controls */}
                         <div className="flex items-center space-x-3">
                           <button
@@ -156,6 +157,7 @@ const Cart = () => {
                             <FaTrash className="w-3 h-3 mr-1" />
                             Remove
                           </button>
+                        </div>
                         </div>
                       </div>
                     </div>

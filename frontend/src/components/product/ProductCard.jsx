@@ -4,7 +4,7 @@ import { FaStar, FaShoppingCart, FaHeart } from 'react-icons/fa';
 
 const ProductCard = memo(({ product, onAddToCart }) => {
   const price = product.discountPrice || product.price;
-  const hasDiscount = product.discountPrice && product.discountPrice < product.price;
+  const hasDiscount = product.discountPrice > 0 && product.discountPrice < product.price;
   const ratingAverage = Number(product.ratings?.average ?? product.averageRating ?? 0);
   const ratingCount = Number(product.ratings?.count ?? product.totalReviews ?? 0);
 

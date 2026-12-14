@@ -97,7 +97,7 @@ const SystemSettings = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <h1 className="text-3xl font-bold">System Settings</h1>
         <button onClick={handleSave} className="btn-primary">
           Save All Changes
@@ -154,7 +154,7 @@ const SystemSettings = () => {
                 <option value="INR">INR (₹)</option>
               </select>
             </div>
-            <div className="col-span-2">
+            <div className="md:col-span-2">
               <label className="block text-gray-700 mb-2">Site Description</label>
               <textarea
                 name="siteDescription"

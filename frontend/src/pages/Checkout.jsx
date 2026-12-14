@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FaCreditCard, FaMoneyBillWave, FaLock, FaCheck } from 'react-icons/fa';
 import { useCart } from '../hooks/useCart';
@@ -10,8 +10,9 @@ import Loader from '../components/common/Loader';
 
 const Checkout = () => {
   const { cartItems, cartTotal, cartCount, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const orderPlaced = useRef(false);
   
   const [loading, setLoading] = useState(false);
   const [profilePhone, setProfilePhone] = useState((user?.phone || '').trim());
@@ -66,15 +67,17 @@ const Checkout = () => {
     });
   }, [cartTotal, formData.shippingAddress.city, formData.shippingAddress.division]);
 
-  // Redirect if cart is empty
+  // Redirect if cart is empty (but not when we emptied it by placing the order)
   useEffect(() => {
-    if (cartItems.length === 0) {
+    if (cartItems.length === 0 && !orderPlaced.current) {
       navigate('/cart');
     }
   }, [cartItems, navigate]);
 
   // Auto-fill from profile default address (user can still edit manually)
   useEffect(() => {
+    if (!isAuthenticated) return;
+
     const loadProfileAddress = async () => {
       try {
         const response = await userService.getProfile();
@@ -108,7 +111,7 @@ const Checkout = () => {
     };
 
     loadProfileAddress();
-  }, []);
+  }, [isAuthenticated]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -135,13 +138,6 @@ const Checkout = () => {
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        toast.error('Please login to place an order');
-        navigate('/login');
-        return;
-      }
-
       const normalizedPhone =
         formData.shippingAddress.phone.trim() || profilePhone;
 
@@ -159,6 +155,14 @@ const Checkout = () => {
         notes: formData.notes
       };
 
+      // Guests have no saved cart on the server, so send it with the order
+      if (!isAuthenticated) {
+        orderData.items = cartItems.map((item) => ({
+          productId: item._id,
+          quantity: item.quantity
+        }));
+      }
+
       const orderResponse = await orderService.createOrder(orderData);
 
       if (!orderResponse?.success) {
@@ -167,6 +171,7 @@ const Checkout = () => {
       
       toast.success('Order placed successfully!');
       
+      orderPlaced.current = true;
       clearCart();
 
       // Navigate to order success page
@@ -198,6 +203,14 @@ const Checkout = () => {
       <div className="max-w-7xl mx-auto">
         <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
 
+        {!isAuthenticated && (
+          <p className="mb-6 text-sm text-gray-600">
+            No account needed. Fill in your details to place the order, or{' '}
+            <Link to="/login" className="text-indigo-600 hover:underline font-medium">log in</Link>
+            {' '}to track it later.
+          </p>
+        )}
+
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Shipping Information */}
           <div className="lg:col-span-2 space-y-8">
@@ -223,16 +236,15 @@ const Checkout = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Email Address *
+                    Email Address (Optional)
                   </label>
                   <input
                     type="email"
                     name="shippingAddress.email"
                     value={formData.shippingAddress.email}
                     onChange={handleInputChange}
-                    required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                    placeholder="Enter your email"
+                    placeholder="For your order confirmation"
                   />
                 </div>
 
@@ -261,9 +273,11 @@ const Checkout = () => {
             {/* Shipping Address */}
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-6">Shipping Address</h2>
-              <p className="text-sm text-gray-600 mb-4">
-                We auto-filled your saved address from profile. You can edit it manually before placing the order.
-              </p>
+              {isAuthenticated && (
+                <p className="text-sm text-gray-600 mb-4">
+                  We auto-filled your saved address from profile. You can edit it manually before placing the order.
+                </p>
+              )}
                
               <div className="space-y-6">
                 <div>
@@ -409,7 +423,7 @@ const Checkout = () => {
                 {/* Items */}
                 <div className="space-y-3 mb-6">
                   {cartItems.map(item => {
-                    const price = item.pricing?.discountPrice || item.pricing?.sellingPrice || item.price || 0;
+                    const price = item.discountPrice > 0 ? item.discountPrice : item.price || 0;
                     return (
                       <div key={item._id} className="flex items-center space-x-3">
                         <img

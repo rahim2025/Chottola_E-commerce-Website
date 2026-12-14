@@ -219,7 +219,7 @@ const Profile = () => {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-500">Email</p>
-                <p className="text-gray-900 font-medium">{userProfile.email || 'Not specified'}</p>
+                <p className="break-all text-gray-900 font-medium">{userProfile.email || 'Not specified'}</p>
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-500">Phone Number</p>

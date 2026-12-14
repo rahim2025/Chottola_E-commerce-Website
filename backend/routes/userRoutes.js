@@ -32,18 +32,16 @@ router.get('/profile', getMe); // Get own profile
 router.put('/profile', updateProfile); // Update own profile
 router.put('/password', updatePassword); // Change own password
 
-// Wishlist management (requires email verification)
-router.use(requireEmailVerification);
-router.post('/wishlist/:productId', addToWishlist);
-router.delete('/wishlist/:productId', removeFromWishlist);
+// Admin routes (the admin role is the gate, as for products and orders)
+router.get('/', adminRateLimit, requireAdmin, getUsers); // Get all users
+router.get('/:id', adminRateLimit, requireOwnershipOrAdmin('_id'), getUserById); // Get specific user
+router.put('/:id/role', adminRateLimit, requireAdmin, updateUserRole); // Update user role
+router.put('/:id/status', adminRateLimit, requireAdmin, updateUserStatus); // Update user status
+router.put('/:id', adminRateLimit, requireAdmin, updateUser); // Update user
+router.delete('/:id', adminRateLimit, requireAdmin, deleteUser); // Delete user
 
-// Admin only routes
-router.use(adminRateLimit); // More lenient rate limiting for admins
-router.get('/', requireAdmin, getUsers); // Get all users
-router.get('/:id', requireOwnershipOrAdmin('_id'), getUserById); // Get specific user
-router.put('/:id/role', requireAdmin, updateUserRole); // Update user role
-router.put('/:id/status', requireAdmin, updateUserStatus); // Update user status
-router.put('/:id', requireAdmin, updateUser); // Update user
-router.delete('/:id', requireAdmin, deleteUser); // Delete user
+// Wishlist management (requires email verification)
+router.post('/wishlist/:productId', requireEmailVerification, addToWishlist);
+router.delete('/wishlist/:productId', requireEmailVerification, removeFromWishlist);
 
 module.exports = router;

@@ -140,7 +140,7 @@ exports.sendOrderConfirmation = async (order, userEmail) => {
                   month: 'long', 
                   day: 'numeric' 
                 })}</p>
-                <p><strong>Payment Method:</strong> ${order.paymentMethod.replace('_', ' ').toUpperCase()}</p>
+                <p><strong>Payment Method:</strong> ${order.paymentMethod.replace(/_/g, ' ').toUpperCase()}</p>
                 <p><strong>Order Status:</strong> ${order.orderStatus.toUpperCase()}</p>
                 
                 <h3 style="margin-top: 25px;">Items Ordered:</h3>
@@ -174,13 +174,15 @@ exports.sendOrderConfirmation = async (order, userEmail) => {
                 ` : ''}
               </div>
               
+              ${order.user ? `
               <center>
                 <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/orders/${order._id}" class="button">
                   Track Your Order
                 </a>
               </center>
+              ` : ''}
               
-              <p>You can track your order status anytime by logging into your account.</p>
+              ${order.user ? '<p>You can track your order status anytime by logging into your account.</p>' : ''}
               
               <p>If you have any questions, please don't hesitate to contact our support team.</p>
               
@@ -207,7 +209,7 @@ Your order has been successfully placed!
 
 Order Number: ${order.orderNumber}
 Order Date: ${new Date(order.createdAt).toLocaleDateString()}
-Payment Method: ${order.paymentMethod.replace('_', ' ').toUpperCase()}
+Payment Method: ${order.paymentMethod.replace(/_/g, ' ').toUpperCase()}
 Status: ${order.orderStatus.toUpperCase()}
 
 Items Ordered:
@@ -227,7 +229,7 @@ ${order.shippingAddress.city}, ${order.shippingAddress.division || order.shippin
 ${order.shippingAddress.country || 'Bangladesh'}
 
 ${order.notes ? `Order Notes: ${order.notes}\n` : ''}
-Track your order: ${process.env.FRONTEND_URL || 'http://localhost:5173'}/orders/${order._id}
+${order.user ? `Track your order: ${process.env.FRONTEND_URL || 'http://localhost:5173'}/orders/${order._id}` : ''}
 
 Thank you for shopping with us!
 
@@ -298,13 +300,15 @@ exports.sendOrderStatusUpdate = async (order, userEmail) => {
                 <p style="font-size: 18px; color: #4F46E5; font-weight: bold;">${status.message}</p>
               </div>
               
-              <p>You can track your order and view full details by clicking the button below:</p>
+              ${order.user ? '<p>You can track your order and view full details by clicking the button below:</p>' : ''}
               
+              ${order.user ? `
               <center>
                 <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/orders/${order._id}" class="button">
                   Track Your Order
                 </a>
               </center>
+              ` : ''}
               
               <p>Thank you for shopping with us!</p>
             </div>
@@ -325,7 +329,7 @@ Order #${order.orderNumber}
 
 ${status.message}
 
-Track your order: ${process.env.FRONTEND_URL || 'http://localhost:5173'}/orders/${order._id}
+${order.user ? `Track your order: ${process.env.FRONTEND_URL || 'http://localhost:5173'}/orders/${order._id}` : ''}
 
 Thank you for shopping with us!
       `

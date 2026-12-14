@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useAuthStore } from './stores/authStore';
@@ -36,6 +36,15 @@ const AddProduct = lazy(() => import('./pages/admin/AddProduct'));
 const EditProduct = lazy(() => import('./pages/admin/EditProduct'));
 const SystemSettings = lazy(() => import('./pages/admin/SystemSettings'));
 
+// Remount the Products page when a category is picked from the menu bar, so its
+// filters are read from the new URL
+const ProductsRoute = () => {
+  const categoryNav = useLocation().state?.categoryNav;
+  const [pageKey, setPageKey] = useState(categoryNav);
+  if (categoryNav && categoryNav !== pageKey) setPageKey(categoryNav);
+  return <Products key={pageKey} />;
+};
+
 function App() {
   const initializeAuth = useAuthStore((state) => state.initialize);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -62,7 +71,7 @@ function App() {
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Home />} />
-              <Route path="/products" element={<Products />} />
+              <Route path="/products" element={<ProductsRoute />} />
               <Route path="/products/:id" element={<ProductDetail />} />
               <Route path="/cart" element={isAdmin ? <Home /> : <Cart />} />
               <Route path="/login" element={<Login />} />
@@ -70,9 +79,11 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
 
+              {/* Checkout works with or without an account */}
+              <Route path="/checkout" element={isAdmin ? <Home /> : <Checkout />} />
+              <Route path="/order-success" element={<OrderSuccess />} />
+
               {/* Private Routes */}
-              <Route path="/checkout" element={<PrivateRoute>{isAdmin ? <Home /> : <Checkout />}</PrivateRoute>} />
-              <Route path="/order-success" element={<PrivateRoute><OrderSuccess /></PrivateRoute>} />
               <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
               <Route path="/orders" element={<PrivateRoute><Orders /></PrivateRoute>} />
               <Route path="/orders/:id" element={<PrivateRoute><OrderDetail /></PrivateRoute>} />

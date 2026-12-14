@@ -24,8 +24,8 @@ const ProductDetail = () => {
   useEffect(() => {
     if (!product) return;
     applySeo({
-      title: `${product.name} | The Chattala`,
-      description: product.shortDescription || product.description?.slice(0, 160) || 'Product details at The Chattala.',
+      title: `${product.name} Price in Bangladesh | The Chattala`,
+      description: `Buy ${product.name} for ৳${product.discountPrice || product.price} at The Chattala. Cash on delivery. ${product.shortDescription || product.description || ''}`.slice(0, 160).trim(),
       path: `/products/${id}`,
       image: product.images?.[0]?.url || 'https://www.chattala.store/assets/images/chottola_logo.png',
       type: 'product',
@@ -58,7 +58,7 @@ const ProductDetail = () => {
     
     setAddingToCart(true);
     try {
-      await addToCart(product._id, quantity);
+      await addToCart(product, quantity);
       // Show success message or redirect to cart
       navigate('/cart');
     } catch (err) {

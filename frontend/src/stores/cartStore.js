@@ -266,6 +266,12 @@ export const useCartStore = create(
     }),
     {
       name: 'cart-storage',
+      // Drop broken entries saved without a product id
+      merge: (persisted, current) => ({
+        ...current,
+        ...persisted,
+        cartItems: (persisted?.cartItems || []).filter((item) => item._id)
+      }),
       partialize: (state) => ({
         cartItems: state.isAuthenticated ? [] : state.cartItems
       })

@@ -2,10 +2,6 @@
 
 A full-stack MERN (MongoDB, Express, React, Node.js) e-commerce platform for selling imported food, bakery items, frozen foods, and specialty products.
 
-## 🚀 Live Demo
-
-- **Frontend**: [http://localhost:5173](http://localhost:5173)
-- **Backend API**: [http://localhost:5000](http://localhost:5000)
 
 ## 📋 Table of Contents
 

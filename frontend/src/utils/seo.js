@@ -24,15 +24,20 @@ const upsertLink = (selector, attrs) => {
   });
 };
 
-// Add JSON-LD structured data
-const addJsonLd = (structuredData) => {
-  let script = document.head.querySelector('script[type="application/ld+json"]');
+// Page-specific JSON-LD. The business details in index.html are left alone.
+const setJsonLd = (schemas) => {
+  let script = document.getElementById('page-jsonld');
+  if (schemas.length === 0) {
+    script?.remove();
+    return;
+  }
   if (!script) {
     script = document.createElement('script');
     script.type = 'application/ld+json';
+    script.id = 'page-jsonld';
     document.head.appendChild(script);
   }
-  script.textContent = JSON.stringify(structuredData);
+  script.textContent = JSON.stringify(schemas);
 };
 
 export const applySeo = ({
@@ -72,8 +77,6 @@ export const applySeo = ({
   upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl });
   upsertMeta('meta[property="og:type"]', { property: 'og:type', content: type });
   upsertMeta('meta[property="og:image"]', { property: 'og:image', content: image });
-  upsertMeta('meta[property="og:image:width"]', { property: 'og:image:width', content: '1200' });
-  upsertMeta('meta[property="og:image:height"]', { property: 'og:image:height', content: '630' });
   upsertMeta('meta[property="og:site_name"]', { property: 'og:site_name', content: SITE_NAME });
   upsertMeta('meta[property="og:locale"]', { property: 'og:locale', content: 'en_US' });
 
@@ -82,9 +85,6 @@ export const applySeo = ({
   upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title });
   upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description });
   upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: image });
-  upsertMeta('meta[name="twitter:creator"]', { name: 'twitter:creator', content: '@chattalastore' });
-  upsertMeta('meta[name="twitter:site"]', { name: 'twitter:site', content: '@chattalastore' });
-
   // Generic tags for better SEO
   upsertMeta('meta[name="application-name"]', { name: 'application-name', content: SITE_NAME });
   upsertMeta('meta[name="apple-mobile-web-app-title"]', { name: 'apple-mobile-web-app-title', content: SITE_NAME });
@@ -100,41 +100,15 @@ export const applySeo = ({
   // Canonical URL
   upsertLink('link[rel="canonical"]', { rel: 'canonical', href: canonicalUrl });
 
-  // Add Alternate Link for mobile
-  upsertLink('link[rel="alternate"]', { rel: 'alternate', media: 'only screen and (max-width: 640px)', href: canonicalUrl });
-
   // Preconnect to external resources
   upsertLink('link[rel="preconnect"][href="https://fonts.googleapis.com"]', { rel: 'preconnect', href: 'https://fonts.googleapis.com' });
   upsertLink('link[rel="preconnect"][href="https://fonts.gstatic.com"]', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' });
 
   // JSON-LD Structured Data
-  const structuredData = generateStructuredData({
-    title,
-    description,
-    path,
-    image,
-    type,
-    product,
-    breadcrumbs
-  });
-
-  if (structuredData) {
-    addJsonLd(structuredData);
-  }
-};
-
-/**
- * Generate structured data based on page type
- */
-const generateStructuredData = ({ title, description, path, image, type, product, breadcrumbs }) => {
-  if (type === 'product' && product) {
-    return generateProductSchema(product);
-  } else if (breadcrumbs && breadcrumbs.length > 0) {
-    return generateBreadcrumbSchema(breadcrumbs);
-  } else if (type === 'website' || path === '/') {
-    return generateOrganizationSchema();
-  }
-  return null;
+  const schemas = [];
+  if (type === 'product' && product) schemas.push(generateProductSchema(product));
+  if (breadcrumbs.length > 0) schemas.push(generateBreadcrumbSchema(breadcrumbs));
+  setJsonLd(schemas);
 };
 
 /**
@@ -182,44 +156,3 @@ const generateBreadcrumbSchema = (breadcrumbs) => {
     }))
   };
 };
-
-/**
- * Generate Organization Schema for homepage
- */
-const generateOrganizationSchema = () => {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: SITE_URL,
-    logo: DEFAULT_IMAGE,
-    description: 'Buy imported foods, cosmetics and bakery essentials in Bangladesh with fast delivery and trusted quality.',
-    sameAs: [
-      'https://www.facebook.com/chattala.store',
-      'https://www.instagram.com/chattala.store',
-      'https://www.tiktok.com/@chattala.store'
-    ],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'Customer Service',
-      email: 'support@chattala.store',
-      availableLanguage: ['en', 'bn']
-    },
-    address: {
-      '@type': 'PostalAddress',
-      addressCountry: 'BD',
-      addressLocality: 'Dhaka'
-    }
-  };
-};
-
-/**
- * Add breadcrumb to page navigation for SEO
- */
-export const addBreadcrumbs = (breadcrumbs) => {
-  if (breadcrumbs && breadcrumbs.length > 0) {
-    const schema = generateBreadcrumbSchema(breadcrumbs);
-    addJsonLd(schema);
-  }
-};
-

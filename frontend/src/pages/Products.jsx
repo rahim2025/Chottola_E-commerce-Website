@@ -47,48 +47,6 @@ const Products = () => {
 
   const [currentFilters, setCurrentFilters] = useState(initializeFilters);
 
-  useEffect(() => {
-    const qs = searchParams.toString();
-    const category = searchParams.get('category');
-    const featured = searchParams.get('featured');
-    const search = searchParams.get('search');
-
-    // Dynamically generate title and description based on filters
-    let title = 'Shop Products';
-    let description = 'Browse imported foods, cosmetics and bakery products at The Chattala.';
-    let keywords = 'products, buy online, delivery, Bangladesh';
-
-    if (category) {
-      const categoryName = category.charAt(0).toUpperCase() + category.slice(1).replace('-', ' ');
-      title = `${categoryName} Products | The Chattala`;
-      description = `Shop ${categoryName.toLowerCase()} online at The Chattala with fast delivery. Best prices and quality guaranteed.`;
-      keywords = `${categoryName}, buy ${categoryName}, ${categoryName} online, delivery`;
-    } else if (featured) {
-      title = 'Featured Products | The Chattala';
-      description = 'Shop our handpicked featured products - the best selections at The Chattala with fast delivery.';
-      keywords = 'featured products, best sellers, best deals, popular products';
-    } else if (search) {
-      title = `Products matching "${search}" | The Chattala`;
-      description = `Search results for "${search}" at The Chattala. Fast delivery and trusted quality.`;
-      keywords = `${search}, buy ${search}, ${search} online`;
-    }
-
-    applySeo({
-      title: title + ' | The Chattala',
-      description: description,
-      path: qs ? `/products?${qs}` : '/products',
-      keywords: keywords,
-      breadcrumbs: category ? [
-        { name: 'Home', path: '/' },
-        { name: 'Products', path: '/products' },
-        { name: category.charAt(0).toUpperCase() + category.slice(1).replace('-', ' '), path: `/products?category=${category}` }
-      ] : [
-        { name: 'Home', path: '/' },
-        { name: 'Products', path: '/products' }
-      ]
-    });
-  }, [searchParams]);
-
   // Fetch filter options on component mount
   useEffect(() => {
     const fetchFilterOptions = async () => {
@@ -108,11 +66,13 @@ const Products = () => {
 
         // Try to fetch other filter options from products API
         let brands = [];
+        let sortOptions = [];
         try {
           const response = await fetch(getApiUrl('/products/filters'));
           const data = await response.json();
           if (data?.success) {
             brands = Array.isArray(data?.data?.brands) ? data.data.brands : [];
+            sortOptions = data?.data?.sortOptions || [];
           }
         } catch (error) {
           console.log('Products filter endpoint not available, using categories only');
@@ -120,7 +80,8 @@ const Products = () => {
 
         setFilterOptions({ 
           categories,
-          brands 
+          brands,
+          sortOptions
         });
       } catch (error) {
         console.error('Failed to fetch filter options:', error);
@@ -134,6 +95,33 @@ const Products = () => {
 
     fetchFilterOptions();
   }, []);
+
+  // One category in the URL gets its own title, heading and address
+  const categorySlug = searchParams.get('category');
+  const categoryName = categorySlug && !categorySlug.includes(',')
+    ? filterOptions.categories?.find((item) => item.id === categorySlug)?.name
+    : undefined;
+
+  useEffect(() => {
+    applySeo({
+      title: categoryName
+        ? `${categoryName} Price in Bangladesh | The Chattala`
+        : 'Shop Bakery, Imported Grocery, Chocolate & Coffee | The Chattala',
+      description: categoryName
+        ? `Buy ${categoryName} online in Bangladesh from The Chattala. Cash on delivery, free delivery in Uttara.`
+        : 'Browse bakery items, imported grocery, chocolate, coffee powder and cosmetics at The Chattala. Cash on delivery across Bangladesh.',
+      // Sorting and other filters are the same page to a search engine
+      path: categoryName ? `/products?category=${categorySlug}` : '/products',
+      keywords: categoryName
+        ? `${categoryName}, buy ${categoryName} online, ${categoryName} price in Bangladesh`
+        : 'bakery, imported grocery, chocolate, coffee powder, buy online Bangladesh',
+      breadcrumbs: categoryName ? [
+        { name: 'Home', path: '/' },
+        { name: 'Products', path: '/products' },
+        { name: categoryName, path: `/products?category=${categorySlug}` }
+      ] : []
+    });
+  }, [categorySlug, categoryName]);
 
   // Fetch products when filters change
   useEffect(() => {
@@ -197,7 +185,8 @@ const Products = () => {
       }
     });
     
-    setSearchParams(params);
+    // Keep the router state so Back to this entry reloads its category
+    setSearchParams(params, { replace: true, state: window.history.state?.usr });
     setPagination(prev => ({ ...prev, page: 1 })); // Reset to first page
   }, [setSearchParams]);
 
@@ -288,7 +277,7 @@ const Products = () => {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">Products</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-6">{categoryName || 'Products'}</h1>
 
           {/* Filters Component */}
           <ProductFilters

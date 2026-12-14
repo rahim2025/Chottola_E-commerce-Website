@@ -51,12 +51,13 @@ exports.createOrderValidator = [
     .trim()
     .notEmpty().withMessage('Full name is required'),
   body('shippingAddress.email')
+    .optional({ checkFalsy: true })
     .trim()
-    .notEmpty().withMessage('Email is required')
     .isEmail().withMessage('Please provide a valid email'),
   body('shippingAddress.phone')
     .trim()
-    .notEmpty().withMessage('Phone number is required'),
+    .notEmpty().withMessage('Phone number is required')
+    .matches(/^\+?[\d\s()-]{10,20}$/).withMessage('Please provide a valid phone number'),
   body('shippingAddress.address')
     .trim()
     .notEmpty().withMessage('Address is required'),
@@ -67,7 +68,18 @@ exports.createOrderValidator = [
     .trim()
     .notEmpty().withMessage('Division is required'),
   body('paymentMethod')
-    .notEmpty().withMessage('Payment method is required')
+    .notEmpty().withMessage('Payment method is required'),
+  // Guests send their cart with the order; logged-in users use the saved cart
+  body('items')
+    .if((value, { req }) => !req.user)
+    .isArray({ min: 1, max: 50 }).withMessage('Cart is empty'),
+  body('items.*.productId')
+    .if((value, { req }) => !req.user)
+    .isMongoId().withMessage('Invalid product in cart'),
+  body('items.*.quantity')
+    .if((value, { req }) => !req.user)
+    .isInt({ min: 1, max: 100 }).withMessage('Quantity must be between 1 and 100')
+    .toInt()
 ];
 
 // Review validators
