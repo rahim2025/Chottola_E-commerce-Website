@@ -1114,12 +1114,13 @@ exports.getHomePageData = async (req, res, next) => {
         isActive: true,
         isFeatured: false
       })
+        .sort({ createdAt: -1 })
         .populate('category', 'name slug')
         .limit(12)
         .lean(),
       Product.find({
         isActive: true,
-        discountPrice: { $exists: true, $ne: null }
+        discountPrice: { $gt: 0 }
       })
         .populate('category', 'name slug')
         .limit(8)

@@ -1,20 +1,107 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { FaGlobeAsia, FaBirthdayCake, FaSprayCan, FaPhoneAlt, FaMapMarkerAlt, FaArrowRight } from 'react-icons/fa';
 import ProductCard from '../components/product/ProductCard';
 import { productService } from '../services/productService';
+import { categoryService } from '../services/categoryService';
 import { useCart } from '../hooks/useCart';
 import { applySeo } from '../utils/seo';
-import Loader from '../components/common/Loader';
-import { FaTruck, FaPercent, FaShieldAlt, FaClock } from 'react-icons/fa';
+
+const SHOP_PHONE = '+8801793910530';
+
+// The three panels of the shop's logo. Categories are matched by name, so a new
+// category joins its panel without a code change.
+const DEPARTMENTS = [
+  {
+    name: 'Imported food',
+    blurb: 'Snacks, chocolate, coffee, nuts and dry fruits',
+    icon: FaGlobeAsia,
+    match: /snack|chocolate|coffee|tea|nut|fruit|grocery|food|drink|beverage|dairy|meat|produce/i,
+    tone: 'bg-brand-navy text-white'
+  },
+  {
+    name: 'Bakery',
+    blurb: 'Cakes, bread and biscuits from our Uttara shop',
+    icon: FaBirthdayCake,
+    match: /bakery|bread|cake|biscuit|cookie|pastry/i,
+    tone: 'bg-brand-leaf text-brand-ink'
+  },
+  {
+    name: 'Cosmetics',
+    blurb: 'Skin care, hair care and fragrance',
+    icon: FaSprayCan,
+    match: /cosmetic|beauty|fragrance|care|perfume/i,
+    tone: 'bg-brand-pink text-brand-ink'
+  }
+];
+
+const ORDER_STEPS = [
+  { title: 'Fill your cart', text: 'No account needed.' },
+  { title: 'Tell us where', text: 'Your name, phone and address.' },
+  { title: 'Pay at your door', text: 'Cash on delivery.' }
+];
+
+const DepartmentPanel = ({ department, categories }) => {
+  const { name, blurb, icon: Icon, match, tone } = department;
+  const matches = categories.filter((category) => match.test(category.name) && category.stats?.productCount > 0);
+  const link = matches.length
+    ? `/products?category=${matches.map((category) => category.slug || category._id).join(',')}`
+    : null;
+  const action = 'mt-auto inline-flex items-center gap-2 text-sm font-semibold';
+  const body = (
+    <>
+      <Icon aria-hidden="true" className="absolute -right-4 -bottom-4 text-[7rem] md:text-[9rem] opacity-15" />
+      <h2 className="font-display text-2xl md:text-3xl font-bold">{name}</h2>
+      <p className="mt-1 mb-4 max-w-[16rem] text-sm md:text-base">{blurb}</p>
+      {link ? (
+        <span className={action}>Shop {name.toLowerCase()} <FaArrowRight aria-hidden="true" /></span>
+      ) : (
+        <span className={action}><FaPhoneAlt aria-hidden="true" /> Call to order</span>
+      )}
+    </>
+  );
+  const className = `relative flex min-h-[9rem] md:min-h-[16rem] flex-col overflow-hidden rounded-2xl p-6 md:p-8 md:flex-1 transition-[flex-grow] duration-500 motion-reduce:transition-none md:hover:flex-[1.35] md:focus-visible:flex-[1.35] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-gold ${tone}`;
+
+  return link
+    ? <Link to={link} className={className}>{body}</Link>
+    : <a href={`tel:${SHOP_PHONE}`} className={className}>{body}</a>;
+};
+
+const Shelf = ({ title, to, linkText, products, onAddToCart }) => (
+  <section className="container mx-auto px-4 pt-12 md:pt-16">
+    <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-brand-gold/40 pb-3">
+      <h2 className="font-display text-2xl md:text-3xl font-bold text-brand-navy">{title}</h2>
+      <Link to={to} className="whitespace-nowrap text-sm font-semibold text-primary-500 hover:underline">
+        {linkText}
+      </Link>
+    </div>
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      {products.map((product) => (
+        <ProductCard key={product._id} product={product} onAddToCart={onAddToCart} />
+      ))}
+    </div>
+  </section>
+);
 
 const Home = () => {
-  const [featuredProducts, setFeaturedProducts] = useState([]);
-  const [regularProducts, setRegularProducts] = useState([]);
-  const [specialOffers, setSpecialOffers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [shelves, setShelves] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [categories, setCategories] = useState([]);
   const { addToCart } = useCart();
 
+  const fetchProducts = async () => {
+    setFailed(false);
+    try {
+      const response = await productService.getHomePageData();
+      if (!response?.success) throw new Error('Home page data unavailable');
+      setShelves(response.data);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      toast.error('Failed to load products');
+      setFailed(true);
+    }
+  };
 
   useEffect(() => {
     applySeo({
@@ -25,160 +112,95 @@ const Home = () => {
       type: 'website'
     });
     fetchProducts();
+    categoryService.getCategories({ isActive: true })
+      .then((response) => setCategories(Array.isArray(response?.data) ? response.data : []))
+      .catch((error) => console.error('Error fetching categories:', error));
   }, []);
 
-  const fetchProducts = async () => {
-    try {
-      // Single API call to get all home page data
-      const response = await productService.getHomePageData();
+  const handleAddToCart = (product) => addToCart(product, 1);
 
-      if (response?.success && response?.data) {
-        setFeaturedProducts(Array.isArray(response.data.featured) ? response.data.featured : []);
-        setRegularProducts(Array.isArray(response.data.regular) ? response.data.regular : []);
-        setSpecialOffers(Array.isArray(response.data.specialOffers) ? response.data.specialOffers : []);
-      } else {
-        setFeaturedProducts([]);
-        setRegularProducts([]);
-        setSpecialOffers([]);
-      }
-    } catch (error) {
-      console.error('Error fetching products:', error);
-      toast.error('Failed to load products');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAddToCart = (product) => {
-    addToCart(product, 1);
-  };
-
-  if (loading) return <Loader />;
+  const featured = shelves?.featured || [];
+  const newest = (shelves?.regular || []).slice(0, 12);
+  const onSale = (shelves?.specialOffers || []).filter((p) => p.discountPrice > 0 && p.discountPrice < p.price);
 
   return (
-    <div className="min-h-screen bg-background-primary">
-
-      {/* Main heading: says what the shop sells */}
-      <header className="container mx-auto px-4 pt-6 text-center">
-        <h1 className="text-xl sm:text-2xl font-bold font-heading text-text-primary">
-          Bakery, Imported Grocery, Chocolate &amp; Coffee in Dhaka
-        </h1>
-        <p className="text-sm text-text-muted mt-1">
-          Order online from Uttara. Cash on delivery across Bangladesh, free delivery in Uttara.
-        </p>
-      </header>
-
-      {/* Featured Products */}
-      <section className="py-12 bg-background-primary">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-3xl font-bold font-heading text-text-primary mb-2">
-                🌟 Featured Products
-              </h2>
-              <p className="text-text-muted">Handpicked favorites from our fresh selection</p>
-            </div>
-            <Link to="/products?featured=true" className="ml-3 whitespace-nowrap text-primary-600 font-semibold hover:text-primary-700 transition-colors">
-              View All →
-            </Link>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
-            {Array.isArray(featuredProducts) ? featuredProducts.map(product => (
-              <div key={product._id} className="relative group">
-                <ProductCard 
-                  product={product} 
-                  onAddToCart={handleAddToCart}
-                />
-              </div>
-            )) : null}
-          </div>
-        </div>
-      </section>
-
-      {/* Popular Products */}
-      <section className="py-12 bg-background-secondary">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-3xl font-bold font-heading text-text-primary mb-2">
-                🔥 Popular This Week
-              </h2>
-              <p className="text-text-muted">Customer favorites and best sellers</p>
-            </div>
-            <Link to="/products" className="ml-3 whitespace-nowrap text-primary-600 font-semibold hover:text-primary-700 transition-colors">
-              View All →
-            </Link>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
-            {(Array.isArray(regularProducts) ? regularProducts : []).slice(0, 6).map(product => (
-              <ProductCard 
-                key={product._id}
-                product={product} 
-                onAddToCart={handleAddToCart}
-              />
+    <div className="min-h-screen bg-brand-mist pb-16">
+      <section className="bg-white">
+        <div className="container mx-auto px-4 py-8 md:py-12">
+          <h1 className="max-w-4xl font-display text-3xl md:text-5xl font-bold leading-tight md:leading-[1.15] text-brand-navy [text-wrap:balance]">
+            Imported food, bakery and cosmetics, from Chattala to your door
+          </h1>
+          <p className="mt-3 max-w-2xl text-gray-600 md:text-lg">
+            Chocolate, coffee powder, grocery and everyday care. Cash on delivery across Bangladesh.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 md:flex-row md:gap-4">
+            {DEPARTMENTS.map((department) => (
+              <DepartmentPanel key={department.name} department={department} categories={categories} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* Special Offers */}
-      <section className="py-12 bg-gradient-to-r from-accent-500 to-accent-600 text-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold font-heading mb-4">
-              💰 Weekly Special Offers
-            </h2>
-            <p className="text-xl text-accent-100">
-              Save big on your grocery shopping - Limited time deals!
+      <section className="border-y border-brand-gold/40 bg-white">
+        <div className="container mx-auto px-4 py-8">
+          <ol className="grid gap-5 sm:grid-cols-3">
+            {ORDER_STEPS.map((step, index) => (
+              <li key={step.title} className="flex gap-3">
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 border-brand-gold font-display font-bold text-brand-navy">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="font-semibold text-brand-ink">{step.title}</h3>
+                  <p className="text-sm text-gray-600">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {!shelves && !failed && (
+        <div className="container mx-auto grid grid-cols-2 gap-3 px-4 pt-12 md:grid-cols-4 xl:grid-cols-6" aria-label="Loading products">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-white motion-reduce:animate-none" />
+          ))}
+        </div>
+      )}
+
+      {failed && (
+        <div className="container mx-auto px-4 pt-12 text-center">
+          <p className="mb-4 text-gray-600">Products did not load. Check your connection and try again.</p>
+          <button onClick={fetchProducts} className="btn-primary">Try again</button>
+        </div>
+      )}
+
+      {onSale.length > 0 && (
+        <Shelf title="On sale" to="/products?sort=discount" linkText="See all offers" products={onSale} onAddToCart={handleAddToCart} />
+      )}
+      {featured.length > 0 && (
+        <Shelf title="Our picks" to="/products?featured=true" linkText="See all picks" products={featured} onAddToCart={handleAddToCart} />
+      )}
+      {newest.length > 0 && (
+        <Shelf title="New in the shop" to="/products" linkText="See everything" products={newest} onAddToCart={handleAddToCart} />
+      )}
+
+      <section className="container mx-auto px-4 pt-12 md:pt-16">
+        <div className="flex flex-col gap-6 rounded-2xl bg-brand-navy p-6 text-white md:flex-row md:items-center md:justify-between md:p-10">
+          <div>
+            <h2 className="font-display text-2xl md:text-3xl font-bold">Visit the shop or call us</h2>
+            <p className="mt-3 flex max-w-xl gap-3">
+              <FaMapMarkerAlt aria-hidden="true" className="mt-1 flex-shrink-0 text-brand-gold" />
+              Chattala Bakery, Begum Jahura Market, Sector-14, Uttara, Dhaka
             </p>
           </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {((Array.isArray(specialOffers) && specialOffers.length > 0)
-              ? specialOffers
-              : (Array.isArray(regularProducts) ? regularProducts : []).slice(2, 8)
-            ).map((product) => (
-              <div key={product._id} className="bg-background-secondary rounded-xl p-4 text-center relative shadow-lg">
-                <div className="absolute -top-3 -right-3 bg-danger-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
-                  DEAL
-                </div>
-                <img 
-                  src={product.images?.[0]?.url} 
-                  alt={product.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-20 object-cover rounded-lg mb-3"
-                />
-                <h3 className="text-sm font-semibold text-text-primary mb-2 line-clamp-2">
-                  {product.name}
-                </h3>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-lg font-bold text-primary-600">
-                      ৳{product.discountPrice || product.price}
-                    </div>
-                    {product.discountPrice > 0 && (
-                      <div className="text-xs text-text-muted line-through">
-                        ৳{product.price}
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => handleAddToCart(product)}
-                    className="bg-primary-500 hover:bg-primary-600 text-white px-3 py-1 rounded-lg text-xs font-bold transition-colors"
-                  >
-                    ADD
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <a
+            href={`tel:${SHOP_PHONE}`}
+            className="inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3 font-semibold text-brand-navy hover:bg-brand-mist focus-visible:outline focus-visible:outline-4 focus-visible:outline-brand-gold"
+          >
+            <FaPhoneAlt aria-hidden="true" /> +880 1793910530
+          </a>
         </div>
       </section>
-
-      
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { FaStar, FaShoppingCart, FaHeart } from 'react-icons/fa';
+import { FaStar, FaShoppingCart } from 'react-icons/fa';
 
 const ProductCard = memo(({ product, onAddToCart }) => {
   const price = product.discountPrice || product.price;
@@ -9,91 +9,54 @@ const ProductCard = memo(({ product, onAddToCart }) => {
   const ratingCount = Number(product.ratings?.count ?? product.totalReviews ?? 0);
 
   return (
-    <div className="bg-background-secondary rounded-xl shadow-sm border border-gray-100 group hover:shadow-md hover:border-primary-200 transition-all duration-300 overflow-hidden">
-      {/* Badges */}
-      <div className="absolute top-1.5 left-1.5 z-10 flex flex-col gap-1">
-        {hasDiscount && (
-            <span className="bg-danger-500 text-white text-[9px] font-bold px-1 py-0.5 rounded shadow-sm">
-            -{Math.round((1 - product.discountPrice / product.price) * 100)}%
-          </span>
-        )}
-      </div>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-shadow duration-300 hover:shadow-lg">
+      {hasDiscount && (
+        <span className="absolute left-2 top-2 z-10 rounded-full bg-danger-500 px-2 py-0.5 text-xs font-bold text-white">
+          {Math.round((1 - product.discountPrice / product.price) * 100)}% off
+        </span>
+      )}
 
-      {/* Wishlist Button */}
-      <button className="absolute top-1.5 right-1.5 z-10 w-6 h-6 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-text-muted hover:text-danger-500 hover:bg-white transition-all duration-300 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0">
-        <FaHeart className="text-xs" />
-      </button>
-
-      {/* Product Image */}
-      <Link to={`/products/${product._id}`} className="block relative overflow-hidden">
-        <div className="aspect-[5/4] sm:aspect-[4/3] bg-primary-50 overflow-hidden">
-          <img
-            src={product.images[0]?.url || '/placeholder.jpg'}
-            alt={product.name}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </div>
+      {/* Whole product on white: bottles and packets are not cropped */}
+      <Link to={`/products/${product._id}`} className="block aspect-square bg-white p-3">
+        <img
+          src={product.images?.[0]?.url || '/placeholder.jpg'}
+          alt={product.name}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
+        />
       </Link>
-      
-      {/* Product Info */}
-      <div className="p-2.5 sm:p-3">
-        {/* Category */}
-        <div className="hidden md:block text-[10px] text-primary-600 font-medium uppercase tracking-wide mb-0.5">
-          {product.category?.name || 'Grocery'}
-        </div>
 
+      <div className="flex flex-1 flex-col border-t border-gray-100 p-3">
         <Link to={`/products/${product._id}`}>
-          <h3 className="font-semibold text-xs sm:text-sm text-text-primary hover:text-primary-600 transition-colors duration-300 mb-1 line-clamp-2">
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-brand-ink hover:text-primary-500">
             {product.name}
           </h3>
         </Link>
 
-        {/* Rating */}
-        <div className="flex items-center mb-1.5">
-          <div className="flex items-center text-yellow-400 mr-1.5">
-            {[...Array(5)].map((_, i) => (
-              <FaStar 
-                key={i} 
-                className={`text-[10px] ${i < Math.floor(ratingAverage) ? 'text-yellow-400' : 'text-gray-200'}`}
-              />
-            ))}
-          </div>
-          <span className="text-[10px] text-text-muted">
-            {ratingAverage > 0 ? `${ratingAverage.toFixed(1)} (${ratingCount})` : 'No rating'}
-          </span>
-        </div>
+        {ratingCount > 0 && (
+          <p className="mt-1 flex items-center gap-1 text-xs text-text-muted">
+            <FaStar aria-hidden="true" className="text-brand-gold" />
+            {ratingAverage.toFixed(1)} ({ratingCount})
+          </p>
+        )}
 
-        {/* Weight */}
-        <div className="hidden md:block text-[10px] text-text-muted mb-1.5">
-          {typeof product.weight === 'object' 
-            ? `${product.weight.value}${product.weight.unit}` 
-            : product.weight || 'N/A'}
-        </div>
-
-        {/* Price */}
-        <div className="flex items-center gap-1 mb-1.5">
-          <span className="text-sm sm:text-base font-bold text-primary-600">
-            ৳{price}
-          </span>
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-2">
+          <span className="text-lg font-bold text-brand-navy">৳{price}</span>
           {hasDiscount && (
-            <span className="text-[10px] sm:text-xs text-text-muted line-through">
-              ৳{product.price}
-            </span>
+            <span className="text-xs text-text-muted line-through">৳{product.price}</span>
           )}
         </div>
 
-        {/* Add to Cart Button */}
         <button
           onClick={() => onAddToCart(product)}
-          className="w-full flex items-center justify-center space-x-1 py-1.5 px-2 rounded-md font-medium transition-all duration-300 bg-accent-500 hover:bg-accent-600 text-white shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-primary-500 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
-          <FaShoppingCart className="text-[10px] sm:text-xs" />
-          <span className="text-[10px] sm:text-xs">Add</span>
+          <FaShoppingCart aria-hidden="true" className="text-xs" />
+          Add to cart
         </button>
       </div>
-    </div>
+    </article>
   );
 }, (prevProps, nextProps) => {
   // Return true if props are equal (skip re-render), false otherwise

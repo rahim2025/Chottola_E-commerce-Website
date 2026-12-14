@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaPhone, FaEnvelope, FaMapMarkerAlt, FaCreditCard, FaShieldAlt } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaPhone, FaEnvelope, FaMapMarkerAlt, FaMoneyBillWave, FaShieldAlt } from 'react-icons/fa';
 
 const Footer = () => {
   return (
@@ -137,19 +137,8 @@ const Footer = () => {
                 <span>Secure Shopping</span>
               </div>
               <div className="flex items-center space-x-2">
-                <FaCreditCard className="text-gray-400" />
-                <span className="text-gray-400 text-sm">We Accept</span>
-                <div className="flex space-x-1 ml-2">
-                  <div className="w-8 h-5 bg-blue-600 rounded text-xs text-white flex items-center justify-center font-bold">
-                    VISA
-                  </div>
-                  <div className="w-8 h-5 bg-red-600 rounded text-xs text-white flex items-center justify-center font-bold">
-                    MC
-                  </div>
-                  <div className="w-8 h-5 bg-blue-500 rounded text-xs text-white flex items-center justify-center font-bold">
-                    PP
-                  </div>
-                </div>
+                <FaMoneyBillWave className="text-gray-400" />
+                <span className="text-gray-400 text-sm">Cash on delivery</span>
               </div>
             </div>
           </div>

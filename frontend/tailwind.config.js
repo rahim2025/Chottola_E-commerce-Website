@@ -6,6 +6,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Taken from the shop's logo
+        brand: {
+          navy: '#1F3A6E',
+          leaf: '#8CC63F',
+          pink: '#F0809F',
+          gold: '#D39B2F',
+          ink: '#16213A',
+          mist: '#F4F6FA',
+        },
         // Fresh Grocery Colors
         primary: {
           50: '#E8F5E8',
@@ -68,6 +77,7 @@ module.exports = {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         heading: ['Poppins', 'system-ui', 'sans-serif'],
+        display: ['Literata', 'Georgia', 'serif'],
       },
       borderRadius: {
         'xl': '16px',
