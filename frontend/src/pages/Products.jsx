@@ -105,11 +105,11 @@ const Products = () => {
   useEffect(() => {
     applySeo({
       title: categoryName
-        ? `${categoryName} Price in Bangladesh | The Chattala`
-        : 'Shop Bakery, Imported Grocery, Chocolate & Coffee | The Chattala',
+        ? `${categoryName} Price in Bangladesh | Chattala Store`
+        : 'Shop Bakery, Imported Grocery, Chocolate & Coffee | Chattala Store',
       description: categoryName
-        ? `Buy ${categoryName} online in Bangladesh from The Chattala. Cash on delivery, free delivery in Uttara.`
-        : 'Browse bakery items, imported grocery, chocolate, coffee powder and cosmetics at The Chattala. Cash on delivery across Bangladesh.',
+        ? `Buy ${categoryName} online in Bangladesh from Chattala Store. Cash on delivery, free delivery in Uttara.`
+        : 'Browse bakery items, imported grocery, chocolate, coffee powder and cosmetics at Chattala Store. Cash on delivery across Bangladesh.',
       // Sorting and other filters are the same page to a search engine
       path: categoryName ? `/products?category=${categorySlug}` : '/products',
       keywords: categoryName

@@ -3,6 +3,24 @@ const Product = require('../models/Product');
 const { validationResult } = require('express-validator');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../utils/helpers');
 
+// Attach live product counts to categories
+const withProductCounts = async (categories, productFilter = {}) => {
+  const productCounts = await Product.aggregate([
+    { $match: productFilter },
+    { $group: { _id: '$category', count: { $sum: 1 } } }
+  ]);
+  const countMap = {};
+  productCounts.forEach(({ _id, count }) => {
+    if (_id) countMap[_id.toString()] = count;
+  });
+
+  return categories.map(cat => {
+    const obj = cat.toObject();
+    obj.stats = { ...obj.stats, productCount: countMap[cat._id.toString()] || 0 };
+    return obj;
+  });
+};
+
 // @desc    Get all categories for admin
 // @route   GET /api/categories/admin/all
 // @access  Private/Admin
@@ -35,10 +53,13 @@ exports.getAllForAdmin = async (req, res, next) => {
       .populate('parent', 'name')
       .sort('sortOrder name');
 
+    // Admin sees every product in a category, including inactive ones
+    const categoriesWithCounts = await withProductCounts(categories);
+
     res.status(200).json({
       success: true,
-      data: categories,
-      count: categories.length
+      data: categoriesWithCounts,
+      count: categoriesWithCounts.length
     });
   } catch (error) {
     next(error);
@@ -85,21 +106,7 @@ exports.getCategories = async (req, res, next) => {
       .populate('parent', 'name slug')
       .sort(sortBy);
 
-    // Compute live product counts per category
-    const productCounts = await Product.aggregate([
-      { $match: { isActive: true } },
-      { $group: { _id: '$category', count: { $sum: 1 } } }
-    ]);
-    const countMap = {};
-    productCounts.forEach(({ _id, count }) => {
-      if (_id) countMap[_id.toString()] = count;
-    });
-
-    const categoriesWithCounts = categories.map(cat => {
-      const obj = cat.toObject();
-      obj.stats = { ...obj.stats, productCount: countMap[cat._id.toString()] || 0 };
-      return obj;
-    });
+    const categoriesWithCounts = await withProductCounts(categories, { isActive: true });
 
     res.status(200).json({
       success: true,

@@ -5,7 +5,7 @@ import Loader from '../../components/common/Loader';
 const SystemSettings = () => {
   const [loading, setLoading] = useState(false);
   const [settings, setSettings] = useState({
-    siteName: 'Chottola',
+    siteName: 'Chattala Store',
     siteDescription: 'Premium imported food, bakery & frozen items',
     contactEmail: '',
     contactPhone: '',

@@ -1,4 +1,4 @@
-# Chottola E-commerce Website
+# Chattala Store E-commerce Website
 
 A full-stack MERN (MongoDB, Express, React, Node.js) e-commerce platform for selling imported food, bakery items, frozen foods, and specialty products.
 
@@ -358,7 +358,7 @@ This project is licensed under the MIT License.
 
 ## 👨‍💻 Author
 
-Your Name - Chottola E-Commerce Platform
+Your Name - Chattala Store E-Commerce Platform
 
 ## 🙏 Acknowledgments
 
@@ -371,4 +371,4 @@ Your Name - Chottola E-Commerce Platform
 
 ---
 
-**Built with ❤️ for Chottola Packet Food Shop**
+**Built with ❤️ for Chattala Store**

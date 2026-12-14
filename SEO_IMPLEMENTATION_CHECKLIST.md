@@ -1,4 +1,4 @@
-# SEO Implementation Checklist - The Chattala
+# SEO Implementation Checklist - Chattala Store
 
 ## ✅ Completed SEO Enhancements
 

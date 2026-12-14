@@ -330,7 +330,7 @@ const getProductsData = (categories) => {
         }
       ],
       category: categories.find(c => c.slug === 'bakery')._id,
-      brand: 'The Chattala Bakery',
+      brand: 'Chattala Store',
       weight: { value: 360, unit: 'g' },
       manufactureDate: now,
       expiryDate: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000), // 3 days
@@ -345,7 +345,7 @@ const getProductsData = (categories) => {
       allergens: ['gluten', 'dairy', 'eggs'],
       origin: {
         country: 'Bangladesh',
-        manufacturer: 'The Chattala Bakery'
+        manufacturer: 'Chattala Store'
       },
       storageInstructions: 'Best consumed fresh, store in airtight container'
     },

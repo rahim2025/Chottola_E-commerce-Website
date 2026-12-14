@@ -15,11 +15,11 @@ const Footer = () => {
             <div className="flex items-center mb-6">
               <img 
                 src="/assets/images/chottola_logo.png" 
-                alt="The Chattala Logo" 
+                alt="Chattala Store Logo" 
                 className="w-12 h-12 object-contain rounded-full mr-3"
               />
               <span className="text-2xl font-bold bg-gradient-to-r from-primary-400 to-primary-500 bg-clip-text text-transparent">
-                The Chattala
+                Chattala Store
               </span>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
@@ -96,7 +96,7 @@ const Footer = () => {
               <div className="flex items-start">
                 <FaMapMarkerAlt className="text-primary-400 mt-1 mr-3 flex-shrink-0" />
                 <div className="text-gray-300">
-                  <p>Chattala Bakery, Begum Jahura Market (বেগম জাহুরা মার্কেট), Sector-14, Uttara</p>
+                  <p>Chattala Store, Begum Jahura Market (বেগম জাহুরা মার্কেট), Sector-14, Uttara</p>
                   <p> Dhaka, Bangladesh</p>
                 </div>
               </div>
@@ -106,7 +106,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center">
                 <FaEnvelope className="text-primary-400 mr-3 flex-shrink-0" />
-                <span className="text-gray-300">info@chottola.com</span>
+                <span className="text-gray-300">Chattala14@gmail.com</span>
               </div>
             </div>
 
@@ -128,7 +128,7 @@ const Footer = () => {
           <div className="md:flex md:items-center md:justify-between">
             <div className="text-center md:text-left">
               <p className="text-gray-400 text-sm">
-                © 2024 Chottola. All rights reserved. Made with ❤️ for food lovers.
+                © 2024 Chattala Store. All rights reserved. Made with ❤️ for food lovers.
               </p>
             </div>
             <div className="mt-4 md:mt-0 flex items-center justify-center md:justify-end space-x-6">

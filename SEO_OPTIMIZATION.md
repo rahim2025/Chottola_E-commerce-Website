@@ -1,4 +1,4 @@
-# SEO Optimization Guide - The Chattala (chattala.store)
+# SEO Optimization Guide - Chattala Store (chattala.store)
 
 ## 🎯 Executive Summary
 
@@ -66,7 +66,7 @@ Your website has been comprehensively optimized for search engines with advanced
 ```json
 {
   "@type": "Organization",
-  "name": "The Chattala",
+  "name": "Chattala Store",
   "url": "https://www.chattala.store",
   "logo": "...",
   "sameAs": ["facebook", "instagram", "tiktok"],

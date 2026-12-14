@@ -24,8 +24,8 @@ const ProductDetail = () => {
   useEffect(() => {
     if (!product) return;
     applySeo({
-      title: `${product.name} Price in Bangladesh | The Chattala`,
-      description: `Buy ${product.name} for ৳${product.discountPrice || product.price} at The Chattala. Cash on delivery. ${product.shortDescription || product.description || ''}`.slice(0, 160).trim(),
+      title: `${product.name} Price in Bangladesh | Chattala Store`,
+      description: `Buy ${product.name} for ৳${product.discountPrice || product.price} at Chattala Store. Cash on delivery. ${product.shortDescription || product.description || ''}`.slice(0, 160).trim(),
       path: `/products/${id}`,
       image: product.images?.[0]?.url || 'https://www.chattala.store/assets/images/chottola_logo.png',
       type: 'product',

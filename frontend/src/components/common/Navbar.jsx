@@ -41,11 +41,11 @@ const Navbar = () => {
           <Link to="/" className="flex items-center space-x-2 sm:space-x-3">
             <img 
               src="/assets/images/chottola_logo.png" 
-              alt="The Chattala Logo" 
+              alt="Chattala Store Logo" 
               className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full"
             />
             <span className="whitespace-nowrap text-lg sm:text-2xl font-bold font-heading bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent">
-              The Chattala
+              Chattala Store
             </span>
           </Link>
 

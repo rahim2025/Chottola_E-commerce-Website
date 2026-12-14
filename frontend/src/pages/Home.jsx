@@ -105,8 +105,8 @@ const Home = () => {
 
   useEffect(() => {
     applySeo({
-      title: 'Bakery, Imported Grocery, Chocolate & Coffee in Dhaka | The Chattala',
-      description: 'Buy bakery items, imported grocery, chocolate, coffee powder and cosmetics online from The Chattala, Uttara. Cash on delivery across Bangladesh, free in Uttara.',
+      title: 'Bakery, Imported Grocery, Chocolate & Coffee in Dhaka | Chattala Store',
+      description: 'Buy bakery items, imported grocery, chocolate, coffee powder and cosmetics online from Chattala Store, Uttara. Cash on delivery across Bangladesh, free in Uttara.',
       path: '/',
       keywords: 'bakery Uttara, imported grocery Bangladesh, imported chocolate Dhaka, coffee powder price in Bangladesh, imported food online, cosmetics Dhaka',
       type: 'website'
@@ -128,7 +128,7 @@ const Home = () => {
       <section className="bg-white">
         <div className="container mx-auto px-4 py-8 md:py-12">
           <h1 className="max-w-4xl font-display text-3xl md:text-5xl font-bold leading-tight md:leading-[1.15] text-brand-navy [text-wrap:balance]">
-            Imported food, bakery and cosmetics, from Chattala to your door
+            Imported food, bakery and cosmetics, from Chattala Store to your door
           </h1>
           <p className="mt-3 max-w-2xl text-gray-600 md:text-lg">
             Chocolate, coffee powder, grocery and everyday care. Cash on delivery across Bangladesh.
@@ -190,7 +190,7 @@ const Home = () => {
             <h2 className="font-display text-2xl md:text-3xl font-bold">Visit the shop or call us</h2>
             <p className="mt-3 flex max-w-xl gap-3">
               <FaMapMarkerAlt aria-hidden="true" className="mt-1 flex-shrink-0 text-brand-gold" />
-              Chattala Bakery, Begum Jahura Market, Sector-14, Uttara, Dhaka
+              Chattala Store, Begum Jahura Market, Sector-14, Uttara, Dhaka
             </p>
           </div>
           <a

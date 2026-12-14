@@ -52,7 +52,7 @@ exports.sendEmailOTP = async ({ to, code, expiresInMinutes = 5, purpose = 'verif
   const subject = `Your OTP Code (${code})`;
 
   const mailOptions = {
-    from: process.env.EMAIL_FROM || '"Chottola E-Commerce" <noreply@chottola.com>',
+    from: process.env.EMAIL_FROM || '"Chattala Store" <noreply@chottola.com>',
     to,
     subject,
     html: `
@@ -101,7 +101,7 @@ exports.sendOrderConfirmation = async (order, userEmail) => {
     }
     
     const mailOptions = {
-      from: process.env.EMAIL_FROM || '"Chottola E-Commerce" <noreply@chottola.com>',
+      from: process.env.EMAIL_FROM || '"Chattala Store" <noreply@chottola.com>',
       to: userEmail,
       subject: `Order Placed - ${order.orderNumber}`,
       html: `
@@ -190,8 +190,8 @@ exports.sendOrderConfirmation = async (order, userEmail) => {
             </div>
             
             <div class="footer">
-              <p>Chottola E-Commerce<br>
-              Questions? Contact us at support@chottola.com</p>
+              <p>Chattala Store<br>
+              Questions? Contact us at Chattala14@gmail.com</p>
               <p style="font-size: 12px; color: #9ca3af;">
                 This is an automated email. Please do not reply to this message.
               </p>
@@ -233,7 +233,7 @@ ${order.user ? `Track your order: ${process.env.FRONTEND_URL || 'http://localhos
 
 Thank you for shopping with us!
 
-Chottola E-Commerce
+Chattala Store
       `
     };
     
@@ -268,7 +268,7 @@ exports.sendOrderStatusUpdate = async (order, userEmail) => {
     const status = statusMessages[order.orderStatus] || statusMessages.pending;
     
     const mailOptions = {
-      from: process.env.EMAIL_FROM || '"Chottola E-Commerce" <noreply@chottola.com>',
+      from: process.env.EMAIL_FROM || '"Chattala Store" <noreply@chottola.com>',
       to: userEmail,
       subject: `${status.title} - Order #${order.orderNumber}`,
       html: `
@@ -314,7 +314,7 @@ exports.sendOrderStatusUpdate = async (order, userEmail) => {
             </div>
             
             <div class="footer">
-              <p>Chottola E-Commerce</p>
+              <p>Chattala Store</p>
             </div>
           </div>
         </body>

@@ -1,5 +1,5 @@
 const SITE_URL = 'https://www.chattala.store';
-const SITE_NAME = 'The Chattala';
+const SITE_NAME = 'Chattala Store';
 const DEFAULT_IMAGE = `${SITE_URL}/assets/images/chottola_logo.png`;
 
 const upsertMeta = (selector, attrs) => {

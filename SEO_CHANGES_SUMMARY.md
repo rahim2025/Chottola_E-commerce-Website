@@ -1,4 +1,4 @@
-# SEO Changes Summary - The Chattala (chattala.store)
+# SEO Changes Summary - Chattala Store (chattala.store)
 
 ## 🎯 Quick Summary
 
